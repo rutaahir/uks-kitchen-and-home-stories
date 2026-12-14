@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as BedroomsRouteImport } from './routes/bedrooms'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as ShopRouteImport } from './routes/shop'
+import { Route as KitchensIndexRouteImport } from './routes/kitchens.index'
+import { Route as KitchensBrandRouteImport } from './routes/kitchens.$brand'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BedroomsRoute = BedroomsRouteImport.update({
+  id: '/bedrooms',
+  path: '/bedrooms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsRoute = ProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KitchensIndexRoute = KitchensIndexRouteImport.update({
+  id: '/kitchens/',
+  path: '/kitchens/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KitchensBrandRoute = KitchensBrandRouteImport.update({
+  id: '/kitchens/$brand',
+  path: '/kitchens/$brand',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/bedrooms': typeof BedroomsRoute
+  '/contact': typeof ContactRoute
+  '/projects': typeof ProjectsRoute
+  '/shop': typeof ShopRoute
+  '/kitchens/$brand': typeof KitchensBrandRoute
+  '/kitchens/': typeof KitchensIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/bedrooms': typeof BedroomsRoute
+  '/contact': typeof ContactRoute
+  '/projects': typeof ProjectsRoute
+  '/shop': typeof ShopRoute
+  '/kitchens/$brand': typeof KitchensBrandRoute
+  '/kitchens': typeof KitchensIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/bedrooms': typeof BedroomsRoute
+  '/contact': typeof ContactRoute
+  '/projects': typeof ProjectsRoute
+  '/shop': typeof ShopRoute
+  '/kitchens/$brand': typeof KitchensBrandRoute
+  '/kitchens/': typeof KitchensIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/bedrooms'
+    | '/contact'
+    | '/projects'
+    | '/shop'
+    | '/kitchens/$brand'
+    | '/kitchens/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/bedrooms'
+    | '/contact'
+    | '/projects'
+    | '/shop'
+    | '/kitchens/$brand'
+    | '/kitchens'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/bedrooms'
+    | '/contact'
+    | '/projects'
+    | '/shop'
+    | '/kitchens/$brand'
+    | '/kitchens/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  BedroomsRoute: typeof BedroomsRoute
+  ContactRoute: typeof ContactRoute
+  ProjectsRoute: typeof ProjectsRoute
+  ShopRoute: typeof ShopRoute
+  KitchensBrandRoute: typeof KitchensBrandRoute
+  KitchensIndexRoute: typeof KitchensIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +143,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bedrooms': {
+      id: '/bedrooms'
+      path: '/bedrooms'
+      fullPath: '/bedrooms'
+      preLoaderRoute: typeof BedroomsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kitchens/': {
+      id: '/kitchens/'
+      path: '/kitchens'
+      fullPath: '/kitchens/'
+      preLoaderRoute: typeof KitchensIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kitchens/$brand': {
+      id: '/kitchens/$brand'
+      path: '/kitchens/$brand'
+      fullPath: '/kitchens/$brand'
+      preLoaderRoute: typeof KitchensBrandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  BedroomsRoute: BedroomsRoute,
+  ContactRoute: ContactRoute,
+  ProjectsRoute: ProjectsRoute,
+  ShopRoute: ShopRoute,
+  KitchensBrandRoute: KitchensBrandRoute,
+  KitchensIndexRoute: KitchensIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

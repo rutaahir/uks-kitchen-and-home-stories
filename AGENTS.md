@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Stack is TanStack Start (React), not Django: the platform cannot run Python, and the user agreed to build here.
+- Site copy, photos and contact details live in `src/lib/site-data.ts`; pages import from it so content changes happen in one place.
+- Brand colours, fonts and all CSS-only animations (intro curtain, hero text, `btn-uks`, `link-underline`) are tokens/utilities in `src/styles.css`; components never hard-code colours.
+- First-screen animations (hero, page headers, intro curtain) are CSS keyframes so they play before client code loads; scroll reveals use the `motion` helpers in `src/components/site/motion.tsx`.
+- Shared page furniture is in `src/components/site/` (`Header`, `Footer`, `Chrome`, `Sections`); `__root.tsx` renders it around `<Outlet />`.
+- The header turns solid immediately on routes listed in `LIGHT_TOP_ROUTES` (pages without a dark photo header); add new pale-topped routes there.
+- Contact enquiries go through `submitContact` (`src/lib/contact.functions.ts`): insert into `contact_submissions` with the admin client, then `notifyOwner`. Validation rules live in `src/lib/contact.schema.ts` and are tested in `src/test/contact-schema.test.ts`.
+- Photos are Lovable assets (`src/assets/*.asset.json`), converted to WebP before upload; the logo is the original PNG, tinted with `logo-light` / `logo-dark`.
