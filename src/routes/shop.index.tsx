@@ -15,22 +15,6 @@ import { getPublicCatalog, submitProductInquiry } from "@/lib/admin.functions";
 import type { Product } from "@/lib/admin-store.server";
 import { cn } from "@/lib/utils";
 
-const DEFAULT_BRANDS = ["MIELE", "BORA", "SIEMENS", "QUOOKER", "FALMEC"];
-const DEFAULT_CATEGORIES = [
-  "Hobs & Induction",
-  "Ovens & Steam",
-  "Kitchen Sinks & Accessories",
-  "Range Hoods & Extractors",
-  "Dishwashers",
-  "Coffee Machines",
-  "Refrigeration & Freezers",
-  "Boiling-Water Taps",
-  "Washing & Drying",
-  "Vacuum Cleaners",
-  "Kitchen Utensils & Accessories",
-  "QVac Systems",
-];
-
 export const Route = createFileRoute("/shop/")({
   loader: () => getPublicCatalog(),
   head: () => ({
@@ -65,16 +49,50 @@ function ShopPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const brands = useMemo(() => {
-    const extra = products.map((p) => p.brand).filter((b) => b && !DEFAULT_BRANDS.includes(b));
-    return [...DEFAULT_BRANDS, ...Array.from(new Set(extra))];
+    const counts = new Map<string, number>();
+    for (const p of products) {
+      const b = p.brand.trim().toUpperCase();
+      if (!b) continue;
+      counts.set(b, (counts.get(b) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([name, count]) => ({ name, count }));
   }, [products]);
 
   const categories = useMemo(() => {
-    const extra = products
-      .map((p) => p.subcategory)
-      .filter((c) => c && !DEFAULT_CATEGORIES.includes(c));
-    return [...DEFAULT_CATEGORIES, ...Array.from(new Set(extra))];
-  }, [products]);
+    const counts = new Map<string, { label: string; count: number }>();
+    for (const p of products) {
+      if (selectedBrand !== "ALL" && p.brand.trim().toUpperCase() !== selectedBrand) {
+        continue;
+      }
+      const raw = p.subcategory.trim();
+      if (!raw) continue;
+      const key = raw.toLowerCase();
+      const prev = counts.get(key);
+      if (prev) {
+        prev.count += 1;
+      } else {
+        counts.set(key, { label: raw, count: 1 });
+      }
+    }
+    return Array.from(counts.values()).sort((a, b) => a.label.localeCompare(b.label));
+  }, [products, selectedBrand]);
+
+  function handleSelectBrand(nextBrand: string) {
+    setSelectedBrand(nextBrand);
+    setPage(1);
+    if (nextBrand !== "ALL" && selectedCategory !== "ALL") {
+      const hasMatch = products.some(
+        (p) =>
+          p.brand.trim().toUpperCase() === nextBrand &&
+          p.subcategory.trim().toLowerCase() === selectedCategory.toLowerCase(),
+      );
+      if (!hasMatch) {
+        setSelectedCategory("ALL");
+      }
+    }
+  }
 
   const sortedList = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -172,36 +190,34 @@ function ShopPage() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => {
-                        setSelectedBrand("ALL");
-                        setPage(1);
-                      }}
+                      onClick={() => handleSelectBrand("ALL")}
                       className={cn(
-                        "w-full rounded-md px-2.5 py-1.5 text-left transition-colors",
+                        "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left transition-colors",
                         selectedBrand === "ALL"
                           ? "font-semibold text-[#8B6B43]"
                           : "font-medium text-stone-700 hover:text-stone-950",
                       )}
                     >
-                      All Brands
+                      <span>All Brands</span>
+                      <span className="text-xs text-stone-400">{products.length}</span>
                     </button>
                   </li>
                   {brands.map((brand) => (
-                    <li key={brand}>
+                    <li key={brand.name}>
                       <button
                         type="button"
-                        onClick={() => {
-                          setSelectedBrand(brand);
-                          setPage(1);
-                        }}
+                        onClick={() => handleSelectBrand(brand.name)}
                         className={cn(
-                          "w-full rounded-md px-2.5 py-1.5 text-left tracking-wide uppercase transition-colors",
-                          selectedBrand === brand
+                          "flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left tracking-wide uppercase transition-colors",
+                          selectedBrand === brand.name
                             ? "font-semibold text-[#8B6B43]"
                             : "font-medium text-stone-700 hover:text-stone-950",
                         )}
                       >
-                        {brand}
+                        <span className="truncate">{brand.name}</span>
+                        <span className="shrink-0 text-xs font-normal text-stone-400">
+                          {brand.count}
+                        </span>
                       </button>
                     </li>
                   ))}
@@ -221,31 +237,41 @@ function ShopPage() {
                         setPage(1);
                       }}
                       className={cn(
-                        "w-full rounded-md px-2.5 py-1.5 text-left transition-colors",
+                        "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left transition-colors",
                         selectedCategory === "ALL"
                           ? "font-semibold text-[#8B6B43]"
                           : "font-medium text-stone-700 hover:text-stone-950",
                       )}
                     >
-                      All Items
+                      <span>All Items</span>
+                      <span className="text-xs text-stone-400">
+                        {selectedBrand === "ALL"
+                          ? products.length
+                          : products.filter(
+                              (p) => p.brand.trim().toUpperCase() === selectedBrand,
+                            ).length}
+                      </span>
                     </button>
                   </li>
                   {categories.map((cat) => (
-                    <li key={cat}>
+                    <li key={cat.label}>
                       <button
                         type="button"
                         onClick={() => {
-                          setSelectedCategory(cat);
+                          setSelectedCategory(cat.label);
                           setPage(1);
                         }}
                         className={cn(
-                          "w-full rounded-md px-2.5 py-1.5 text-left transition-colors",
-                          selectedCategory === cat
+                          "flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors",
+                          selectedCategory.toLowerCase() === cat.label.toLowerCase()
                             ? "font-semibold text-[#8B6B43]"
                             : "font-medium text-stone-700 hover:text-stone-950",
                         )}
                       >
-                        {cat}
+                        <span className="truncate">{cat.label}</span>
+                        <span className="shrink-0 text-xs font-normal text-stone-400">
+                          {cat.count}
+                        </span>
                       </button>
                     </li>
                   ))}
