@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
+import seedProductsJson from "./seed-products.json";
+
 export type ProductVariant = {
   id: string;
   name: string;
@@ -82,56 +84,29 @@ const UPLOADS_DIR = process.env["UPLOADS_DIR"]
   ? path.resolve(process.env["UPLOADS_DIR"])
   : path.join(DATA_DIR, "uploads");
 
+function resolveSeedImageUrl(url: string, hasLocalProductImages: boolean): string {
+  if (
+    !hasLocalProductImages &&
+    (url.startsWith("/products/") ||
+      url.startsWith("/bora_images/") ||
+      url.startsWith("/siemens_images/"))
+  ) {
+    return `https://uks-interiors.com${url}`;
+  }
+  return url;
+}
+
 function seedStore(): StoreData {
   const now = new Date().toISOString();
+  const hasLocalProductImages = fs.existsSync(path.resolve(process.cwd(), "public", "products"));
+  const seededProducts = (seedProductsJson as Product[]).map((p) => ({
+    ...p,
+    mainImage: resolveSeedImageUrl(p.mainImage, hasLocalProductImages),
+    gallery: (p.gallery ?? []).map((img) => resolveSeedImageUrl(img, hasLocalProductImages)),
+  }));
+
   return {
-    products: [
-      {
-        id: crypto.randomUUID(),
-        name: "Quooker Flex Round",
-        slug: "quooker-flex-round",
-        brand: "QUOOKER",
-        subcategory: "Boiling-Water Taps",
-        mainImage: "/images/quooker-flex-round.webp",
-        description:
-          "One tap for cold, hot and boiling water, with a flexible pull-out hose for extra reach around the sink.",
-        gallery: ["/images/quooker-flex-round.webp"],
-        active: true,
-        featuredInOffers: false,
-        createdAt: now,
-        updatedAt: now,
-      },
-      {
-        id: crypto.randomUUID(),
-        name: "BORA Professional 3.0",
-        slug: "bora-professional-3-0",
-        brand: "BORA",
-        subcategory: "Hobs & Induction",
-        mainImage: "/images/bora-professional.webp",
-        description:
-          "A high-quality BORA cooktop extractor in a premium design with an intuitive control knob that stays whisper quiet at full power.",
-        gallery: ["/images/bora-professional.webp"],
-        active: true,
-        featuredInOffers: true,
-        createdAt: now,
-        updatedAt: now,
-      },
-      {
-        id: crypto.randomUUID(),
-        name: "Miele DGC 7460 HC Pro",
-        slug: "miele-dgc-7460-hc-pro",
-        brand: "MIELE",
-        subcategory: "Ovens & Steam",
-        mainImage: "/images/miele-dgc7460.webp",
-        description:
-          "A combination steam oven in stainless steel with a clear text display, DualSteam technology and sensor controls.",
-        gallery: ["/images/miele-dgc7460.webp"],
-        active: true,
-        featuredInOffers: false,
-        createdAt: now,
-        updatedAt: now,
-      },
-    ],
+    products: seededProducts,
     offers: [
       {
         id: crypto.randomUUID(),
