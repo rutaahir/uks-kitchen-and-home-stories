@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { FadeUp, RevealHeading, RevealImage } from "@/components/site/motion";
-import { container, CtaBand, PageHero } from "@/components/site/Sections";
+import { container } from "@/components/site/Sections";
 import { images, kitchenBrands } from "@/lib/site-data";
 
 export const Route = createFileRoute("/kitchens/")({
@@ -28,21 +28,54 @@ export const Route = createFileRoute("/kitchens/")({
 function KitchensPage() {
   return (
     <>
-      <PageHero
-        photo={images.pageHero}
-        eyebrow="Our Kitchens"
-        title={[{ text: "Kitchens of" }, { text: "lasting distinction.", accent: true }]}
-      >
-        <p>
-          Every UKS kitchen begins with a conversation. We take time to understand how you live, how
-          you cook, and what your home means to you — then we design around that.
-        </p>
-        <Link to="/contact" className="btn-uks btn-uks-light">
-          Book a Design Consultation <span className="arrow">→</span>
-        </Link>
-      </PageHero>
+      <section className="relative h-svh min-h-[600px] overflow-hidden bg-charcoal">
+        <img
+          src={images.pageHero.src}
+          alt={images.pageHero.alt}
+          width={images.pageHero.width}
+          height={images.pageHero.height}
+          className="size-full object-cover object-center"
+        />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/25 to-transparent" />
+      </section>
 
-      <section className="py-24 lg:py-32">
+      <section className="py-16 lg:py-24">
+        <div className={container}>
+          <FadeUp>
+            <p className="eyebrow text-muted-foreground">OUR KITCHENS</p>
+          </FadeUp>
+
+          <div className="mt-5 grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-20">
+            <div>
+              <RevealHeading
+                as="h1"
+                parts={[{ text: "Kitchens of" }]}
+                className="text-5xl leading-tight md:text-6xl"
+              />
+              <RevealHeading
+                as="h1"
+                parts={[{ text: "lasting distinction.", accent: true }]}
+                className="text-5xl leading-tight md:text-6xl"
+              />
+            </div>
+            <FadeUp delay={0.15}>
+              <p className="text-[0.95rem] leading-7 text-muted-foreground">
+                Every UKS kitchen begins with a conversation. We take time to understand how you
+                live, how you cook, and what your home means to you — then we design around that.
+              </p>
+              <p className="mt-4 text-[0.95rem] leading-7 text-muted-foreground">
+                From concept through installation, our craftsmen work exclusively with premium
+                European materials, delivering a result that is both beautiful and built to last.
+              </p>
+              <Link to="/contact" className="btn-uks mt-8 w-full justify-center">
+                BOOK A DESIGN CONSULTATION <span className="arrow">→</span>
+              </Link>
+            </FadeUp>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-border py-20 lg:py-28">
         <div className={container}>
           <FadeUp>
             <p className="eyebrow text-muted-foreground">Our Brand Collections</p>
@@ -88,11 +121,6 @@ function KitchensPage() {
           </ul>
         </div>
       </section>
-
-      <CtaBand
-        title={[{ text: "Ready to begin your" }, { text: "kitchen journey?", accent: true }]}
-        text="Schedule a complimentary design consultation at our London studio or at your home."
-      />
     </>
   );
 }

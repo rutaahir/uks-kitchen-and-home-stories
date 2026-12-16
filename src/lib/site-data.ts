@@ -101,6 +101,233 @@ export const kitchenBrands: KitchenBrand[] = [
   },
 ];
 
+export type LeichtConcept = {
+  id: number;
+  slug: string;
+  tag: string;
+  title: string;
+  desc: string;
+  photo: Photo;
+};
+
+export const leichtHero = photo(
+  "/images/leicht/contino-12.jpg",
+  "Leicht German Kitchens",
+  1920,
+  1080,
+);
+
+export const leichtConcepts: LeichtConcept[] = [
+  {
+    id: 1,
+    slug: "idea",
+    tag: "IDEA",
+    title: "IDEA elegance in transparent matte and glossy finishes",
+    desc: "Acrylic glass combines elegance, durability and suitability for everyday use. Scratch-resistant, shock-proof, and UV-resistant – the perfect surface for timeless kitchens.",
+    photo: photo(
+      "/images/leicht/idea.jpg",
+      "IDEA elegance in transparent matte and glossy finishes",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 2,
+    slug: "wakuu",
+    tag: "WAKUU",
+    title: "Filigree framed fronts for modern kitchens",
+    desc: "WAKUU combines lightness and elegance: narrow framed fronts, a wide range of premium wood & lacquer finishes, and custom architectural planning.",
+    photo: photo(
+      "/images/leicht/wakuu.jpg",
+      "Filigree framed fronts for modern kitchens",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 3,
+    slug: "hygge",
+    tag: "HYGGE",
+    title: "Hygge: Experience peace, warmth and naturalness",
+    desc: "Soft Scandinavian colors, natural materials, and clear minimalist shapes transform the kitchen space into a place of sanctuary and security.",
+    photo: photo(
+      "/images/leicht/hygge.jpg",
+      "Hygge: Experience peace, warmth and naturalness",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 4,
+    slug: "curved",
+    tag: "CURVED",
+    title: "Curved side panels for smooth transitions",
+    desc: "Curved side panels bring smooth, stylish transitions to modern kitchen designs, breaking up sharp corners and creating a fluid architectural flow.",
+    photo: photo(
+      "/images/leicht/curved.jpg",
+      "Curved side panels for smooth transitions",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 5,
+    slug: "terma-rocca",
+    tag: "TERMA ROCCA",
+    title: "Chestnut veneer meets natural stone",
+    desc: "The Handle concept Q seamlessly combines design and aesthetics, emphasizing organic forms, premium chestnut wood, and rich textured stone.",
+    photo: photo(
+      "/images/leicht/terma-rocca.jpg",
+      "Chestnut veneer meets natural stone",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 6,
+    slug: "taj-mahal",
+    tag: "TAJ MAHAL",
+    title: "Taj Mahal combined with light wood decor",
+    desc: "Discover stylish, minimalist kitchens that combine warm beige tones, natural Taj Mahal quartzite stone, and light European wood details.",
+    photo: photo(
+      "/images/leicht/taj-mahal.jpg",
+      "Taj Mahal combined with light wood decor",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 7,
+    slug: "kyoto",
+    tag: "KYOTO",
+    title: "Kyoto Kitchen: Japandi & Nordic Design combined",
+    desc: "Experience the perfect symbiosis of Japandi aesthetic and Nordic design with the Kyoto Kitchen, blending clean timber craftsmanship with simplicity.",
+    photo: photo(
+      "/images/leicht/kyoto.jpg",
+      "Kyoto Kitchen: Japandi & Nordic Design combined",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 8,
+    slug: "contino-12",
+    tag: "CONTINO Ξ 12",
+    title: "Matte lacquer combined with elegant aluminum front",
+    desc: "Contino Ξ 12 offers a minimalist handleless design with premium materials, thin profile structures, and elegant simplicity.",
+    photo: photo(
+      "/images/leicht/contino-12.jpg",
+      "Matte lacquer combined with elegant aluminum front",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 9,
+    slug: "bossa-fenix-f45-c",
+    tag: "BOSSA FENIX F45-C",
+    title: "Embossed oak veneer combined with Fenix",
+    desc: "The real wood surface BOSSA in light oak harmoniously connects kitchen and living space, contrasted beautifully with matte Fenix laminate.",
+    photo: photo(
+      "/images/leicht/bossa-fenix-f45-c.jpg",
+      "Embossed oak veneer combined with Fenix",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 10,
+    slug: "bossa-kera-madero",
+    tag: "BOSSA KERA MADERO",
+    title: "Embossed walnut veneer combined with ceramics",
+    desc: "Seamless vertical wood groove cladding of the handleless kitchen with BOSSA walnut wood, paired with robust, elegant ceramic surfaces.",
+    photo: photo(
+      "/images/leicht/bossa-kera-madero.jpg",
+      "Embossed walnut veneer combined with ceramics",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 11,
+    slug: "bahia",
+    tag: "BAHIA",
+    title: "Real wood front with asymmetric groove structure",
+    desc: "BAHIA combines innovative design and natural materials: vertical groove patterns with varying widths create a lively, structural partition.",
+    photo: photo(
+      "/images/leicht/bahia.jpg",
+      "Real wood front with asymmetric groove structure",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 12,
+    slug: "bossa-concrete",
+    tag: "BOSSA CONCRETE",
+    title: "Warm wood texture meets cool concrete",
+    desc: "A sophisticated combination of structured linear wood and solid architectural concrete, balancing warmth and cool minimalism.",
+    photo: photo(
+      "/images/leicht/bossa-concrete.jpg",
+      "Warm wood texture meets cool concrete",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 13,
+    slug: "classic-fs-c-topos",
+    tag: "CLASSIC-FS-C | TOPOS",
+    title: "Matte lacquer combined with veneer surface",
+    desc: "Classic-FS-C & Topos merge open-space planning with premium wood veneers and matte lacquers, integrating the kitchen into the living area.",
+    photo: photo(
+      "/images/leicht/classic-fs-c-topos.jpg",
+      "Matte lacquer combined with veneer surface",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 14,
+    slug: "steel-classic-fs-topos",
+    tag: "STEEL CLASSIC-FS TOPOS",
+    title: "Dark steel meets dark matte lacquer",
+    desc: "Rough industrial charm meets luxury: real steel fronts treated with a special hand-applied finish, paired with dark matte lacquer and natural wood.",
+    photo: photo(
+      "/images/leicht/steel-classic-fs-topos.jpg",
+      "Dark steel meets dark matte lacquer",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 15,
+    slug: "fenix-f45-c-valais-classic-fs",
+    tag: "FENIX F45-C",
+    title: "Fenix in harmony with matte lacquer",
+    desc: "Advanced Nanotech surfaces with a super-matte finish, anti-fingerprint properties, and thermal healing capability, paired with lacquer.",
+    photo: photo(
+      "/images/leicht/fenix-f45-c.jpg",
+      "Fenix in harmony with matte lacquer",
+      1600,
+      1066,
+    ),
+  },
+  {
+    id: 16,
+    slug: "fenix-f54-c-orlando-c",
+    tag: "FENIX F54-C",
+    title: "Fenix in contrast to dark wood decor",
+    desc: "High-contrast premium surfaces: the dense, rich dark wood details offset by clean, velvety Fenix surfaces for an ultra-modern aesthetic.",
+    photo: photo(
+      "/images/leicht/fenix-f54-c.jpg",
+      "Fenix in contrast to dark wood decor",
+      1600,
+      1066,
+    ),
+  },
+];
+
 export const offers = [
   {
     tag: "Exclusive Offer",

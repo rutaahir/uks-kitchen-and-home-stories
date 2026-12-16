@@ -83,9 +83,20 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-border">
-        <p className="mx-auto max-w-[1400px] px-6 py-6 text-xs text-foreground/70 lg:px-10">
-          © {new Date().getFullYear()} UKS Interiors. All rights reserved.
-        </p>
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-6 py-6 text-xs text-foreground/70 lg:px-10">
+          <p>© {new Date().getFullYear()} UKS Interiors. All rights reserved.</p>
+          <p>
+            Developed by{" "}
+            <a
+              href="https://www.technoadviser.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-underline font-medium text-foreground"
+            >
+              Technoadviser
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );

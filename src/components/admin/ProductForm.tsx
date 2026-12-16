@@ -1,11 +1,12 @@
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { GalleryImageUpload, SingleImageUpload } from "@/components/admin/ImageUploadField";
 import { saveAdminProduct } from "@/lib/admin.functions";
 import type { Product, ProductVariant } from "@/lib/admin-store.server";
+import { NAMED_COLORS } from "@/lib/colors";
 
 const PRESET_FINISHES = [
   { name: "Black", color: "#1c1b19" },
@@ -59,6 +60,7 @@ export function ProductForm({ initial }: { initial?: Product }) {
     initial?.variants?.[0]?.id ?? null,
   );
   const [showCustomUpload, setShowCustomUpload] = useState(false);
+  const [colorDropdownOpen, setColorDropdownOpen] = useState(false);
   const [active, setActive] = useState(initial?.active ?? true);
   const [featuredInOffers, setFeaturedInOffers] = useState(initial?.featuredInOffers ?? false);
   const [saving, setSaving] = useState(false);
@@ -360,21 +362,91 @@ export function ProductForm({ initial }: { initial?: Product }) {
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
-                      <div>
+                      <div className="relative">
                         <label className={labelClass}>FINISH / COLOR NAME *</label>
-                        <input
-                          type="text"
-                          value={currentVariant.name}
-                          onChange={(e) =>
-                            setVariants((prev) =>
-                              prev.map((v) =>
-                                v.id === currentVariant.id ? { ...v, name: e.target.value } : v,
-                              ),
-                            )
-                          }
-                          placeholder="e.g., Stainless Steel or Rose Copper"
-                          className={inputClass}
-                        />
+                        <div className="relative mt-2">
+                          <input
+                            type="text"
+                            value={currentVariant.name}
+                            onFocus={() => setColorDropdownOpen(true)}
+                            onBlur={() => setTimeout(() => setColorDropdownOpen(false), 150)}
+                            onChange={(e) => {
+                              const typed = e.target.value;
+                              const exact = NAMED_COLORS.find(
+                                (c) => c.name.toLowerCase() === typed.trim().toLowerCase(),
+                              );
+                              setVariants((prev) =>
+                                prev.map((v) =>
+                                  v.id === currentVariant.id
+                                    ? { ...v, name: typed, ...(exact ? { color: exact.hex } : {}) }
+                                    : v,
+                                ),
+                              );
+                              setColorDropdownOpen(true);
+                            }}
+                            placeholder="Type color name (e.g. Navy, Gold, Red, Rose Copper)..."
+                            className="w-full rounded-lg border border-stone-300 bg-white py-2.5 pr-9 pl-3.5 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-[#8B6B43] focus:ring-2 focus:ring-[#8B6B43]/15"
+                          />
+                          <button
+                            type="button"
+                            aria-label="Toggle color list"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              setColorDropdownOpen((o) => !o);
+                            }}
+                            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-stone-500 hover:bg-stone-100"
+                          >
+                            <ChevronDown className="size-4" />
+                          </button>
+                        </div>
+
+                        {colorDropdownOpen &&
+                          (() => {
+                            const q = currentVariant.name.trim().toLowerCase();
+                            const matches = q
+                              ? NAMED_COLORS.filter((c) => c.name.toLowerCase().includes(q))
+                              : NAMED_COLORS;
+                            return (
+                              <div className="absolute z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-stone-200 bg-white py-1 shadow-lg">
+                                {matches.length === 0 ? (
+                                  <p className="px-3.5 py-2 text-xs text-stone-500">
+                                    No matching preset — custom name "{currentVariant.name}" will be
+                                    used.
+                                  </p>
+                                ) : (
+                                  matches.map((c) => (
+                                    <button
+                                      key={c.name}
+                                      type="button"
+                                      onMouseDown={(e) => {
+                                        e.preventDefault();
+                                        setVariants((prev) =>
+                                          prev.map((v) =>
+                                            v.id === currentVariant.id
+                                              ? { ...v, name: c.name, color: c.hex }
+                                              : v,
+                                          ),
+                                        );
+                                        setColorDropdownOpen(false);
+                                      }}
+                                      className="flex w-full items-center justify-between px-3.5 py-2 text-left text-xs text-stone-800 hover:bg-[#F5EFE6]"
+                                    >
+                                      <span className="flex items-center gap-2.5 font-medium">
+                                        <span
+                                          className="size-4 shrink-0 rounded-full border border-black/15"
+                                          style={{ backgroundColor: c.hex }}
+                                        />
+                                        {c.name}
+                                      </span>
+                                      <span className="font-mono text-[11px] text-stone-400">
+                                        {c.hex}
+                                      </span>
+                                    </button>
+                                  ))
+                                )}
+                              </div>
+                            );
+                          })()}
                       </div>
                       <div>
                         <label className={labelClass}>SWATCH COLOR</label>

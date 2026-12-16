@@ -5,7 +5,7 @@ import { useRef } from "react";
 
 import { Hero } from "@/components/site/Hero";
 import { FadeUp, RevealHeading, RevealImage } from "@/components/site/motion";
-import { container, CtaBand } from "@/components/site/Sections";
+import { container } from "@/components/site/Sections";
 import { getPublicCatalog } from "@/lib/admin.functions";
 import { images, kitchenBrands, testimonials } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
@@ -359,11 +359,6 @@ function Index() {
           ))}
         </ul>
       </section>
-
-      <CtaBand
-        title={[{ text: "Ready to begin your" }, { text: "kitchen journey?", accent: true }]}
-        text="Schedule a complimentary design consultation at our London studio or at your home."
-      />
     </>
   );
 }

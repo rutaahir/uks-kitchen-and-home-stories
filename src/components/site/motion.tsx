@@ -1,11 +1,11 @@
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useInView, useScroll, useTransform } from "motion/react";
 import { useRef, type ReactNode } from "react";
 
 import type { Photo } from "@/lib/site-data";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const VIEWPORT = { once: true, margin: "0px 0px -12% 0px" } as const;
+const VIEWPORT = { once: true, amount: "some" } as const;
 
 /** Fades content up into place the first time it scrolls into view. */
 export function FadeUp({
@@ -42,6 +42,8 @@ export function RevealHeading({
   as?: "h1" | "h2" | "h3";
   className?: string;
 }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const inView = useInView(ref, { once: true });
   const words = parts.flatMap((part) =>
     part.text
       .split(" ")
@@ -49,7 +51,7 @@ export function RevealHeading({
       .map((word) => ({ word, accent: part.accent === true })),
   );
   return (
-    <Tag className={className}>
+    <Tag ref={ref} className={className}>
       {words.map(({ word, accent }, index) => (
         <span
           key={`${word}-${index}`}
@@ -58,9 +60,8 @@ export function RevealHeading({
           <motion.span
             className={cn("inline-block", accent && "text-gold italic")}
             initial={{ y: "115%" }}
-            whileInView={{ y: 0 }}
-            viewport={VIEWPORT}
-            transition={{ duration: 1, ease: EASE, delay: index * 0.07 }}
+            animate={inView ? { y: 0 } : { y: "115%" }}
+            transition={{ duration: 0.9, ease: EASE, delay: index * 0.06 }}
           >
             {word}
             {index < words.length - 1 ? "\u00A0" : ""}
@@ -88,44 +89,44 @@ export function RevealImage({
   from?: "bottom" | "left";
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-7%", "7%"]);
   const hidden = from === "bottom" ? "inset(100% 0% 0% 0%)" : "inset(0% 100% 0% 0%)";
 
   return (
-    <motion.div
-      ref={ref}
-      className={cn("relative overflow-hidden bg-muted", className)}
-      initial={{ clipPath: hidden }}
-      whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
-      viewport={VIEWPORT}
-      transition={{ duration: 1.3, ease: [0.76, 0, 0.24, 1], delay }}
-    >
+    <div ref={ref} className={cn("relative overflow-hidden bg-muted", className)}>
       <motion.div
         className="size-full"
-        initial={{ scale: 1.2 }}
-        whileInView={{ scale: 1 }}
-        viewport={VIEWPORT}
-        transition={{ duration: 1.8, ease: EASE, delay }}
+        initial={{ clipPath: hidden }}
+        animate={inView ? { clipPath: "inset(0% 0% 0% 0%)" } : { clipPath: hidden }}
+        transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1], delay }}
       >
-        <div
-          className={cn(
-            "size-full",
-            zoomOnHover &&
-              "transition-transform duration-[1400ms] ease-luxe group-hover:scale-[1.07] group-focus-visible:scale-[1.07]",
-          )}
+        <motion.div
+          className="size-full"
+          initial={{ scale: 1.15 }}
+          animate={inView ? { scale: 1 } : { scale: 1.15 }}
+          transition={{ duration: 1.6, ease: EASE, delay }}
         >
-          <motion.img
-            src={photo.src}
-            alt={photo.alt}
-            width={photo.width}
-            height={photo.height}
-            loading="lazy"
-            className={cn("size-full object-cover", parallax && "scale-[1.16]")}
-            style={parallax ? { y } : {}}
-          />
-        </div>
+          <div
+            className={cn(
+              "size-full",
+              zoomOnHover &&
+                "transition-transform duration-[1400ms] ease-luxe group-hover:scale-[1.07] group-focus-visible:scale-[1.07]",
+            )}
+          >
+            <motion.img
+              src={photo.src}
+              alt={photo.alt}
+              width={photo.width}
+              height={photo.height}
+              loading="lazy"
+              className={cn("size-full object-cover", parallax && "scale-[1.16]")}
+              style={parallax ? { y } : {}}
+            />
+          </div>
+        </motion.div>
       </motion.div>
-    </motion.div>
+    </div>
   );
 }

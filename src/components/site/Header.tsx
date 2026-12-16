@@ -16,10 +16,18 @@ import { cn } from "@/lib/utils";
 const LOGO_SRC = "/images/uks-logo.png";
 
 // Pages that open on a pale background, where the header must be solid from the start.
-const LIGHT_TOP_ROUTES = ["/contact", "/shop"];
+const LIGHT_TOP_ROUTES = ["/contact", "/shop", "/projects", "/about"];
+
+const BEDROOM_LINKS = [
+  { label: "Wardrobes Overview", category: null },
+  { label: "Hinged Doors", category: "hinged-doors" },
+  { label: "Sliding Doors", category: "sliding-doors" },
+  { label: "Flush Sliding", category: "flush-sliding" },
+  { label: "Walk-In", category: "walk-in" },
+  { label: "Accessories", category: "accessories" },
+] as const;
 
 const LINKS = [
-  { label: "Bedrooms", to: "/bedrooms" },
   { label: "Appliances", to: "/shop" },
   { label: "Projects", to: "/projects" },
   { label: "About Us", to: "/about" },
@@ -40,7 +48,11 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const solid = scrolled || LIGHT_TOP_ROUTES.includes(pathname) || pathname.startsWith("/shop/");
+  const solid =
+    scrolled ||
+    LIGHT_TOP_ROUTES.includes(pathname) ||
+    pathname.startsWith("/shop/") ||
+    pathname.startsWith("/bedrooms/wardrobes/");
 
   return (
     <header
@@ -91,6 +103,36 @@ export function Header() {
                     >
                       {brand.short}
                     </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div className="group relative">
+            <Link to="/bedrooms" className={cn(linkClass, "inline-flex items-center gap-1.5")}>
+              Bedrooms
+              <ChevronDown className="size-3 transition-transform duration-500 group-focus-within:rotate-180 group-hover:rotate-180" />
+            </Link>
+            <div className="invisible absolute top-full left-1/2 -translate-x-1/2 translate-y-2 pt-4 opacity-0 transition-all duration-500 ease-luxe group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+              <ul className="min-w-56 border border-border bg-background py-3 text-foreground shadow-xl">
+                {BEDROOM_LINKS.map((item) => (
+                  <li key={item.label}>
+                    {item.category ? (
+                      <Link
+                        to="/bedrooms/wardrobes/$category"
+                        params={{ category: item.category }}
+                        className="block px-6 py-2.5 text-[0.75rem] tracking-[0.1em] uppercase transition-[color,padding] duration-300 hover:pl-8 hover:text-gold-dark focus-visible:pl-8 focus-visible:text-gold-dark focus-visible:outline-hidden"
+                      >
+                        {item.label}
+                      </Link>
+                    ) : (
+                      <Link
+                        to="/bedrooms/wardrobes"
+                        className="block px-6 py-2.5 text-[0.75rem] tracking-[0.1em] uppercase transition-[color,padding] duration-300 hover:pl-8 hover:text-gold-dark focus-visible:pl-8 focus-visible:text-gold-dark focus-visible:outline-hidden"
+                      >
+                        {item.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -147,6 +189,35 @@ export function Header() {
                         >
                           {brand.short}
                         </Link>
+                      </SheetClose>
+                    </li>
+                  ))}
+                </ul>
+                <SheetClose asChild>
+                  <Link to="/bedrooms" className="border-b border-border py-4 font-serif text-2xl">
+                    Bedrooms
+                  </Link>
+                </SheetClose>
+                <ul className="border-b border-border py-3 pl-4">
+                  {BEDROOM_LINKS.map((item) => (
+                    <li key={item.label}>
+                      <SheetClose asChild>
+                        {item.category ? (
+                          <Link
+                            to="/bedrooms/wardrobes/$category"
+                            params={{ category: item.category }}
+                            className="block py-2 text-sm text-muted-foreground"
+                          >
+                            {item.label}
+                          </Link>
+                        ) : (
+                          <Link
+                            to="/bedrooms/wardrobes"
+                            className="block py-2 text-sm text-muted-foreground"
+                          >
+                            {item.label}
+                          </Link>
+                        )}
                       </SheetClose>
                     </li>
                   ))}

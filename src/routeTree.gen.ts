@@ -12,12 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as BedroomsRouteImport } from './routes/bedrooms'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminInquiriesRouteImport } from './routes/admin/inquiries'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as BedroomsIndexRouteImport } from './routes/bedrooms.index'
 import { Route as KitchensIndexRouteImport } from './routes/kitchens.index'
 import { Route as KitchensBrandRouteImport } from './routes/kitchens.$brand'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
@@ -30,6 +30,8 @@ import { Route as AdminOffersNewRouteImport } from './routes/admin/offers.new'
 import { Route as AdminProductsIdRouteImport } from './routes/admin/products.$id'
 import { Route as AdminProductsNewRouteImport } from './routes/admin/products.new'
 import { Route as ApiUploadsSplatRouteImport } from './routes/api/uploads.$'
+import { Route as BedroomsWardrobesIndexRouteImport } from './routes/bedrooms/wardrobes.index'
+import { Route as BedroomsWardrobesCategoryRouteImport } from './routes/bedrooms/wardrobes.$category'
 import { Route as ShopProductSlugRouteImport } from './routes/shop.product.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -45,11 +47,6 @@ const AboutRoute = AboutRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BedroomsRoute = BedroomsRouteImport.update({
-  id: '/bedrooms',
-  path: '/bedrooms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -76,6 +73,11 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => AdminRoute,
+} as any)
+const BedroomsIndexRoute = BedroomsIndexRouteImport.update({
+  id: '/bedrooms/',
+  path: '/bedrooms/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const KitchensIndexRoute = KitchensIndexRouteImport.update({
   id: '/kitchens/',
@@ -137,6 +139,17 @@ const ApiUploadsSplatRoute = ApiUploadsSplatRouteImport.update({
   path: '/api/uploads/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BedroomsWardrobesIndexRoute = BedroomsWardrobesIndexRouteImport.update({
+  id: '/bedrooms/wardrobes/',
+  path: '/bedrooms/wardrobes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BedroomsWardrobesCategoryRoute =
+  BedroomsWardrobesCategoryRouteImport.update({
+    id: '/bedrooms/wardrobes/$category',
+    path: '/bedrooms/wardrobes/$category',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ShopProductSlugRoute = ShopProductSlugRouteImport.update({
   id: '/shop/product/$slug',
   path: '/shop/product/$slug',
@@ -147,13 +160,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
-  '/bedrooms': typeof BedroomsRoute
   '/contact': typeof ContactRoute
   '/projects': typeof ProjectsRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/login': typeof AdminLoginRoute
   '/kitchens/$brand': typeof KitchensBrandRoute
   '/admin/': typeof AdminIndexRoute
+  '/bedrooms/': typeof BedroomsIndexRoute
   '/kitchens/': typeof KitchensIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/admin/achievements/$id': typeof AdminAchievementsIdRoute
@@ -163,20 +176,22 @@ export interface FileRoutesByFullPath {
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
   '/api/uploads/$': typeof ApiUploadsSplatRoute
+  '/bedrooms/wardrobes/$category': typeof BedroomsWardrobesCategoryRoute
   '/shop/product/$slug': typeof ShopProductSlugRoute
   '/admin/achievements/': typeof AdminAchievementsIndexRoute
   '/admin/offers/': typeof AdminOffersIndexRoute
+  '/bedrooms/wardrobes/': typeof BedroomsWardrobesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/bedrooms': typeof BedroomsRoute
   '/contact': typeof ContactRoute
   '/projects': typeof ProjectsRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/login': typeof AdminLoginRoute
   '/kitchens/$brand': typeof KitchensBrandRoute
   '/admin': typeof AdminIndexRoute
+  '/bedrooms': typeof BedroomsIndexRoute
   '/kitchens': typeof KitchensIndexRoute
   '/shop': typeof ShopIndexRoute
   '/admin/achievements/$id': typeof AdminAchievementsIdRoute
@@ -186,22 +201,24 @@ export interface FileRoutesByTo {
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
   '/api/uploads/$': typeof ApiUploadsSplatRoute
+  '/bedrooms/wardrobes/$category': typeof BedroomsWardrobesCategoryRoute
   '/shop/product/$slug': typeof ShopProductSlugRoute
   '/admin/achievements': typeof AdminAchievementsIndexRoute
   '/admin/offers': typeof AdminOffersIndexRoute
+  '/bedrooms/wardrobes': typeof BedroomsWardrobesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
-  '/bedrooms': typeof BedroomsRoute
   '/contact': typeof ContactRoute
   '/projects': typeof ProjectsRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/login': typeof AdminLoginRoute
   '/kitchens/$brand': typeof KitchensBrandRoute
   '/admin/': typeof AdminIndexRoute
+  '/bedrooms/': typeof BedroomsIndexRoute
   '/kitchens/': typeof KitchensIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/admin/achievements/$id': typeof AdminAchievementsIdRoute
@@ -211,9 +228,11 @@ export interface FileRoutesById {
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
   '/api/uploads/$': typeof ApiUploadsSplatRoute
+  '/bedrooms/wardrobes/$category': typeof BedroomsWardrobesCategoryRoute
   '/shop/product/$slug': typeof ShopProductSlugRoute
   '/admin/achievements/': typeof AdminAchievementsIndexRoute
   '/admin/offers/': typeof AdminOffersIndexRoute
+  '/bedrooms/wardrobes/': typeof BedroomsWardrobesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -221,13 +240,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
-    | '/bedrooms'
     | '/contact'
     | '/projects'
     | '/admin/inquiries'
     | '/admin/login'
     | '/kitchens/$brand'
     | '/admin/'
+    | '/bedrooms/'
     | '/kitchens/'
     | '/shop/'
     | '/admin/achievements/$id'
@@ -237,20 +256,22 @@ export interface FileRouteTypes {
     | '/admin/products/$id'
     | '/admin/products/new'
     | '/api/uploads/$'
+    | '/bedrooms/wardrobes/$category'
     | '/shop/product/$slug'
     | '/admin/achievements/'
     | '/admin/offers/'
+    | '/bedrooms/wardrobes/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/bedrooms'
     | '/contact'
     | '/projects'
     | '/admin/inquiries'
     | '/admin/login'
     | '/kitchens/$brand'
     | '/admin'
+    | '/bedrooms'
     | '/kitchens'
     | '/shop'
     | '/admin/achievements/$id'
@@ -260,21 +281,23 @@ export interface FileRouteTypes {
     | '/admin/products/$id'
     | '/admin/products/new'
     | '/api/uploads/$'
+    | '/bedrooms/wardrobes/$category'
     | '/shop/product/$slug'
     | '/admin/achievements'
     | '/admin/offers'
+    | '/bedrooms/wardrobes'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/admin'
-    | '/bedrooms'
     | '/contact'
     | '/projects'
     | '/admin/inquiries'
     | '/admin/login'
     | '/kitchens/$brand'
     | '/admin/'
+    | '/bedrooms/'
     | '/kitchens/'
     | '/shop/'
     | '/admin/achievements/$id'
@@ -284,23 +307,27 @@ export interface FileRouteTypes {
     | '/admin/products/$id'
     | '/admin/products/new'
     | '/api/uploads/$'
+    | '/bedrooms/wardrobes/$category'
     | '/shop/product/$slug'
     | '/admin/achievements/'
     | '/admin/offers/'
+    | '/bedrooms/wardrobes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
-  BedroomsRoute: typeof BedroomsRoute
   ContactRoute: typeof ContactRoute
   ProjectsRoute: typeof ProjectsRoute
   KitchensBrandRoute: typeof KitchensBrandRoute
+  BedroomsIndexRoute: typeof BedroomsIndexRoute
   KitchensIndexRoute: typeof KitchensIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
   ApiUploadsSplatRoute: typeof ApiUploadsSplatRoute
+  BedroomsWardrobesCategoryRoute: typeof BedroomsWardrobesCategoryRoute
   ShopProductSlugRoute: typeof ShopProductSlugRoute
+  BedroomsWardrobesIndexRoute: typeof BedroomsWardrobesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -324,13 +351,6 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/bedrooms': {
-      id: '/bedrooms'
-      path: '/bedrooms'
-      fullPath: '/bedrooms'
-      preLoaderRoute: typeof BedroomsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -367,6 +387,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/bedrooms/': {
+      id: '/bedrooms/'
+      path: '/bedrooms'
+      fullPath: '/bedrooms/'
+      preLoaderRoute: typeof BedroomsIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/kitchens/': {
       id: '/kitchens/'
@@ -452,6 +479,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiUploadsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bedrooms/wardrobes/': {
+      id: '/bedrooms/wardrobes/'
+      path: '/bedrooms/wardrobes'
+      fullPath: '/bedrooms/wardrobes/'
+      preLoaderRoute: typeof BedroomsWardrobesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bedrooms/wardrobes/$category': {
+      id: '/bedrooms/wardrobes/$category'
+      path: '/bedrooms/wardrobes/$category'
+      fullPath: '/bedrooms/wardrobes/$category'
+      preLoaderRoute: typeof BedroomsWardrobesCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop/product/$slug': {
       id: '/shop/product/$slug'
       path: '/shop/product/$slug'
@@ -496,14 +537,16 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
-  BedroomsRoute: BedroomsRoute,
   ContactRoute: ContactRoute,
   ProjectsRoute: ProjectsRoute,
   KitchensBrandRoute: KitchensBrandRoute,
+  BedroomsIndexRoute: BedroomsIndexRoute,
   KitchensIndexRoute: KitchensIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
   ApiUploadsSplatRoute: ApiUploadsSplatRoute,
+  BedroomsWardrobesCategoryRoute: BedroomsWardrobesCategoryRoute,
   ShopProductSlugRoute: ShopProductSlugRoute,
+  BedroomsWardrobesIndexRoute: BedroomsWardrobesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -14,12 +14,15 @@ export const Route = createFileRoute("/admin/")({
   component: AdminProductsPage,
 });
 
+const PAGE_SIZE = 30;
+
 function AdminProductsPage() {
   const products = Route.useLoaderData();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [brandFilter, setBrandFilter] = useState("ALL");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
+  const [page, setPage] = useState(1);
 
   const brands = useMemo(
     () => Array.from(new Set(products.map((p) => p.brand).filter(Boolean))).sort(),
@@ -45,6 +48,29 @@ function AdminProductsPage() {
     });
   }, [products, search, brandFilter, categoryFilter]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, currentPage]);
+
+  const pageNumbers = useMemo(() => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const items: Array<number | "ellipsis"> = [1];
+    if (currentPage > 3) items.push("ellipsis");
+    const start = Math.max(2, currentPage - 1);
+    const end = Math.min(totalPages - 1, currentPage + 1);
+    for (let p = start; p <= end; p++) {
+      items.push(p);
+    }
+    if (currentPage < totalPages - 2) items.push("ellipsis");
+    items.push(totalPages);
+    return items;
+  }, [totalPages, currentPage]);
+
   async function handleDelete(id: string, name: string) {
     if (!window.confirm(`Delete "${name}"?`)) return;
     await deleteAdminProduct({ data: { id } });
@@ -58,7 +84,14 @@ function AdminProductsPage() {
         <div>
           <h1 className="font-serif text-3xl font-medium text-stone-900">Product Catalog</h1>
           <p className="mt-1 text-sm text-stone-600">
-            Showing {filtered.length} of {products.length} active and archived products
+            Showing{" "}
+            {filtered.length === 0
+              ? 0
+              : `${(currentPage - 1) * PAGE_SIZE + 1}–${Math.min(
+                  currentPage * PAGE_SIZE,
+                  filtered.length,
+                )}`}{" "}
+            of {filtered.length} products ({products.length} total)
           </p>
         </div>
         <Link
@@ -76,7 +109,10 @@ function AdminProductsPage() {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search products by name or description..."
             className="w-full rounded-lg border border-stone-300 bg-stone-50/50 py-2.5 pr-4 pl-10 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-[#8B6B43] focus:bg-white focus:ring-2 focus:ring-[#8B6B43]/15"
           />
@@ -84,7 +120,10 @@ function AdminProductsPage() {
         <select
           aria-label="Filter by brand"
           value={brandFilter}
-          onChange={(e) => setBrandFilter(e.target.value)}
+          onChange={(e) => {
+            setBrandFilter(e.target.value);
+            setPage(1);
+          }}
           className="rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-xs font-medium text-stone-800 outline-none focus:border-[#8B6B43]"
         >
           <option value="ALL">All Brands</option>
@@ -97,7 +136,10 @@ function AdminProductsPage() {
         <select
           aria-label="Filter by category"
           value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
+          onChange={(e) => {
+            setCategoryFilter(e.target.value);
+            setPage(1);
+          }}
           className="rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-xs font-medium text-stone-800 outline-none focus:border-[#8B6B43]"
         >
           <option value="ALL">All Categories</option>
@@ -123,14 +165,14 @@ function AdminProductsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-200">
-              {filtered.length === 0 ? (
+              {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-5 py-12 text-center text-sm text-stone-500">
                     No products match your filters.
                   </td>
                 </tr>
               ) : (
-                filtered.map((product) => (
+                paginated.map((product) => (
                   <tr key={product.id} className="transition-colors hover:bg-stone-50/80">
                     <td className="px-5 py-3.5">
                       <img
@@ -190,6 +232,65 @@ function AdminProductsPage() {
           </table>
         </div>
       </div>
+
+      {totalPages > 1 && (
+        <nav
+          aria-label="Admin catalog pagination"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-stone-200 bg-white px-5 py-3.5 shadow-2xs"
+        >
+          <p className="text-xs font-medium text-stone-600">
+            Page {currentPage} of {totalPages}
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              disabled={currentPage <= 1}
+              onClick={() => {
+                setPage((p) => Math.max(1, p - 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="rounded-md border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+            >
+              Prev
+            </button>
+            {pageNumbers.map((entry, idx) =>
+              entry === "ellipsis" ? (
+                <span key={`e-${idx}`} className="px-2 text-sm text-stone-500">
+                  …
+                </span>
+              ) : (
+                <button
+                  key={entry}
+                  type="button"
+                  onClick={() => {
+                    setPage(entry);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className={cn(
+                    "min-w-8 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                    entry === currentPage
+                      ? "bg-[#8B6B43] text-white"
+                      : "border border-stone-300 bg-white text-stone-700 hover:bg-stone-100",
+                  )}
+                >
+                  {entry}
+                </button>
+              ),
+            )}
+            <button
+              type="button"
+              disabled={currentPage >= totalPages}
+              onClick={() => {
+                setPage((p) => Math.min(totalPages, p + 1));
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="rounded-md border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

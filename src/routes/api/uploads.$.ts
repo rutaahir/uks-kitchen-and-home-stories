@@ -21,7 +21,10 @@ export const Route = createFileRoute("/api/uploads/$")({
         if (!safeName || safeName !== raw) {
           return new Response("Not found", { status: 404 });
         }
-        const filePath = path.resolve(process.cwd(), "data", "uploads", safeName);
+        const uploadsDir = process.env["UPLOADS_DIR"]
+          ? path.resolve(process.env["UPLOADS_DIR"])
+          : path.resolve(process.cwd(), "data", "uploads");
+        const filePath = path.join(uploadsDir, safeName);
         if (!fs.existsSync(filePath)) {
           return new Response("Not found", { status: 404 });
         }

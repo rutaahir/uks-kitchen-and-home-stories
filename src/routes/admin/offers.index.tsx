@@ -55,58 +55,62 @@ function AdminOffersPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {offers.map((offer) => (
             <div
               key={offer.id}
-              className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-2xs"
+              className="flex flex-col justify-between overflow-hidden rounded-xl border border-stone-200 bg-white shadow-2xs"
             >
-              <img
-                src={offer.image}
-                alt={offer.title}
-                className="aspect-[16/9] w-full object-cover"
-              />
-              <div className="p-6">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold tracking-[0.14em] text-[#8B6B43] uppercase">
-                    #{offer.displayOrder} · {offer.badgeLabel}
-                  </span>
-                  <span
-                    className={cn(
-                      "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                      offer.active
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-stone-200 text-stone-700",
-                    )}
-                  >
-                    {offer.active ? "Active" : "Hidden"}
-                  </span>
-                </div>
-                <h2 className="mt-2 font-serif text-2xl text-stone-900">{offer.title}</h2>
-                <p className="mt-2 line-clamp-2 text-sm leading-6 text-stone-600">
-                  {offer.description}
-                </p>
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4 text-xs">
-                  <span className="text-stone-600">
-                    Button: <strong className="text-stone-900">{offer.buttonText}</strong> →{" "}
-                    {offer.buttonLink}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <Link
-                      to="/admin/offers/$id"
-                      params={{ id: offer.id }}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 py-1.5 font-medium text-stone-800 hover:bg-stone-100"
+              <div>
+                <img
+                  src={offer.image}
+                  alt={offer.title}
+                  className="aspect-[16/10] w-full object-cover"
+                />
+                <div className="p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[10px] font-semibold tracking-[0.12em] text-[#8B6B43] uppercase">
+                      #{offer.displayOrder} · {offer.badgeLabel}
+                    </span>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                        offer.active
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-stone-200 text-stone-700",
+                      )}
                     >
-                      <Pencil className="size-3.5" /> Edit
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(offer.id, offer.title)}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 py-1.5 font-medium text-red-600 hover:bg-red-50"
-                    >
-                      <Trash2 className="size-3.5" /> Delete
-                    </button>
+                      {offer.active ? "Active" : "Hidden"}
+                    </span>
                   </div>
+                  <h2 className="mt-2 line-clamp-2 font-serif text-lg leading-snug text-stone-900">
+                    {offer.title}
+                  </h2>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-stone-600">
+                    {offer.description}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 px-4 py-3 text-[11px]">
+                <span className="truncate text-stone-600">
+                  <strong className="text-stone-900">{offer.buttonText}</strong> →{" "}
+                  {offer.buttonLink}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <Link
+                    to="/admin/offers/$id"
+                    params={{ id: offer.id }}
+                    className="inline-flex items-center gap-1 rounded-md border border-stone-300 bg-white px-2.5 py-1 font-medium text-stone-800 hover:bg-stone-100"
+                  >
+                    <Pencil className="size-3" /> Edit
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(offer.id, offer.title)}
+                    className="inline-flex items-center gap-1 rounded-md border border-stone-300 bg-white px-2.5 py-1 font-medium text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="size-3" /> Delete
+                  </button>
                 </div>
               </div>
             </div>

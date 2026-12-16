@@ -52,12 +52,12 @@ export function Hero() {
             height={slide.height}
             fetchPriority={i === 0 ? "high" : "low"}
             className={cn(
-              "absolute inset-0 size-full object-cover transition-opacity duration-[1800ms] ease-in-out",
+              "absolute inset-0 size-full object-cover brightness-105 transition-opacity duration-[1800ms] ease-in-out",
               i === index ? "kenburns opacity-100" : "opacity-0",
             )}
           />
         ))}
-        <div className="absolute inset-0 bg-linear-to-t from-charcoal/75 via-charcoal/35 to-charcoal/45" />
+        <div className="absolute inset-0 bg-linear-to-t from-charcoal/45 via-charcoal/10 to-charcoal/20" />
       </motion.div>
 
       <motion.div

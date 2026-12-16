@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { container, CtaBand } from "@/components/site/Sections";
+import { container } from "@/components/site/Sections";
 import { getPublicCatalog, submitProductInquiry } from "@/lib/admin.functions";
 import type { Product } from "@/lib/admin-store.server";
 import { cn } from "@/lib/utils";
@@ -423,11 +423,6 @@ function ShopPage() {
           </div>
         </section>
       )}
-
-      <CtaBand
-        title={[{ text: "Ready to begin your" }, { text: "kitchen journey?", accent: true }]}
-        text="Schedule a complimentary design consultation at our London studio or at your home."
-      />
 
       <ProductEnquiryDialog product={enquireProduct} onClose={() => setEnquireProduct(null)} />
     </>
