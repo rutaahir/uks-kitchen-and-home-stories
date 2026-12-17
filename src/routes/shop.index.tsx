@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import {
@@ -15,7 +15,41 @@ import { getPublicCatalog, submitProductInquiry } from "@/lib/admin.functions";
 import type { Product } from "@/lib/admin-store.server";
 import { cn } from "@/lib/utils";
 
+export type ShopSearch = {
+  brand?: string;
+  category?: string;
+  q?: string;
+  page?: number;
+  limit?: number;
+  sort?: "popular" | "newest" | "az";
+};
+
+const VALID_LIMITS = new Set([15, 30, 60]);
+const VALID_SORTS = new Set(["popular", "newest", "az"]);
+
 export const Route = createFileRoute("/shop/")({
+  validateSearch: (raw: Record<string, unknown>): ShopSearch => {
+    const brand = typeof raw["brand"] === "string" && raw["brand"].trim() ? raw["brand"].trim().toUpperCase() : undefined;
+    const category = typeof raw["category"] === "string" && raw["category"].trim() ? raw["category"].trim() : undefined;
+    const q = typeof raw["q"] === "string" && raw["q"] ? raw["q"] : undefined;
+    const rawPage = Number(raw["page"]);
+    const page = Number.isFinite(rawPage) && rawPage > 1 ? Math.floor(rawPage) : undefined;
+    const rawLimit = Number(raw["limit"]);
+    const limit = VALID_LIMITS.has(rawLimit) && rawLimit !== 15 ? rawLimit : undefined;
+    const rawSort = typeof raw["sort"] === "string" ? raw["sort"] : "";
+    const sort =
+      VALID_SORTS.has(rawSort) && rawSort !== "popular"
+        ? (rawSort as "popular" | "newest" | "az")
+        : undefined;
+    return {
+      ...(brand ? { brand } : {}),
+      ...(category ? { category } : {}),
+      ...(q ? { q } : {}),
+      ...(page ? { page } : {}),
+      ...(limit ? { limit } : {}),
+      ...(sort ? { sort } : {}),
+    };
+  },
   loader: () => getPublicCatalog(),
   head: () => ({
     meta: [
@@ -39,14 +73,53 @@ export const Route = createFileRoute("/shop/")({
 
 function ShopPage() {
   const { products, offers } = Route.useLoaderData();
-  const [selectedBrand, setSelectedBrand] = useState("ALL");
-  const [selectedCategory, setSelectedCategory] = useState("ALL");
-  const [search, setSearch] = useState("");
-  const [limit, setLimit] = useState(15);
-  const [page, setPage] = useState(1);
-  const [sortBy, setSortBy] = useState<"popular" | "newest" | "az">("popular");
+  const urlSearch = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+
+  const selectedBrand = urlSearch.brand ?? "ALL";
+  const selectedCategory = urlSearch.category ?? "ALL";
+  const search = urlSearch.q ?? "";
+  const limit = urlSearch.limit ?? 15;
+  const page = urlSearch.page ?? 1;
+  const sortBy = urlSearch.sort ?? "popular";
+
   const [enquireProduct, setEnquireProduct] = useState<Product | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("uks_last_shop_search", JSON.stringify(urlSearch));
+    } catch {
+      // ignore storage errors
+    }
+  }, [urlSearch]);
+
+  function updateShopSearch(patch: Partial<ShopSearch> & { resetPage?: boolean }, replace = false) {
+    const nextBrand = patch.brand !== undefined ? patch.brand : urlSearch.brand;
+    const nextCategory = patch.category !== undefined ? patch.category : urlSearch.category;
+    const nextQ = patch.q !== undefined ? patch.q : urlSearch.q;
+    const nextLimit = patch.limit !== undefined ? patch.limit : urlSearch.limit;
+    const nextSort = patch.sort !== undefined ? patch.sort : urlSearch.sort;
+    const nextPage = patch.resetPage
+      ? undefined
+      : patch.page !== undefined
+        ? patch.page > 1
+          ? patch.page
+          : undefined
+        : urlSearch.page;
+
+    void navigate({
+      search: {
+        ...(nextBrand && nextBrand !== "ALL" ? { brand: nextBrand } : {}),
+        ...(nextCategory && nextCategory !== "ALL" ? { category: nextCategory } : {}),
+        ...(nextQ ? { q: nextQ } : {}),
+        ...(nextPage ? { page: nextPage } : {}),
+        ...(nextLimit && nextLimit !== 15 ? { limit: nextLimit } : {}),
+        ...(nextSort && nextSort !== "popular" ? { sort: nextSort } : {}),
+      },
+      replace,
+    });
+  }
 
   const brands = useMemo(() => {
     const counts = new Map<string, number>();
@@ -80,8 +153,7 @@ function ShopPage() {
   }, [products, selectedBrand]);
 
   function handleSelectBrand(nextBrand: string) {
-    setSelectedBrand(nextBrand);
-    setPage(1);
+    let nextCat: string | undefined = selectedCategory === "ALL" ? undefined : selectedCategory;
     if (nextBrand !== "ALL" && selectedCategory !== "ALL") {
       const hasMatch = products.some(
         (p) =>
@@ -89,9 +161,10 @@ function ShopPage() {
           p.subcategory.trim().toLowerCase() === selectedCategory.toLowerCase(),
       );
       if (!hasMatch) {
-        setSelectedCategory("ALL");
+        nextCat = "ALL";
       }
     }
+    updateShopSearch({ brand: nextBrand, category: nextCat ?? "ALL", resetPage: true });
   }
 
   const sortedList = useMemo(() => {
@@ -174,8 +247,7 @@ function ShopPage() {
                   type="text"
                   value={search}
                   onChange={(e) => {
-                    setSearch(e.target.value);
-                    setPage(1);
+                    updateShopSearch({ q: e.target.value, resetPage: true }, true);
                   }}
                   placeholder="Search appliances..."
                   className="w-full rounded-md border border-stone-300 bg-white/80 py-2.5 pr-3 pl-9 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-[#8B6B43] focus:bg-white focus:ring-2 focus:ring-[#8B6B43]/15"
@@ -233,8 +305,7 @@ function ShopPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        setSelectedCategory("ALL");
-                        setPage(1);
+                        updateShopSearch({ category: "ALL", resetPage: true });
                       }}
                       className={cn(
                         "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left transition-colors",
@@ -258,8 +329,7 @@ function ShopPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          setSelectedCategory(cat.label);
-                          setPage(1);
+                          updateShopSearch({ category: cat.label, resetPage: true });
                         }}
                         className={cn(
                           "flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors",
@@ -295,8 +365,7 @@ function ShopPage() {
                     aria-label="Items per page"
                     value={limit}
                     onChange={(e) => {
-                      setLimit(Number(e.target.value));
-                      setPage(1);
+                      updateShopSearch({ limit: Number(e.target.value), resetPage: true });
                     }}
                     className="rounded-md border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-800 outline-none focus:border-[#8B6B43]"
                   >
@@ -308,8 +377,10 @@ function ShopPage() {
                     aria-label="Sort items"
                     value={sortBy}
                     onChange={(e) => {
-                      setSortBy(e.target.value as "popular" | "newest" | "az");
-                      setPage(1);
+                      updateShopSearch({
+                        sort: e.target.value as "popular" | "newest" | "az",
+                        resetPage: true,
+                      });
                     }}
                     className="rounded-md border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-800 outline-none focus:border-[#8B6B43]"
                   >
@@ -330,9 +401,12 @@ function ShopPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setSelectedBrand("ALL");
-                      setSelectedCategory("ALL");
-                      setSearch("");
+                      updateShopSearch({
+                        brand: "ALL",
+                        category: "ALL",
+                        q: "",
+                        resetPage: true,
+                      });
                     }}
                     className="btn-uks mt-6"
                   >
@@ -366,7 +440,7 @@ function ShopPage() {
                     type="button"
                     disabled={currentPage <= 1}
                     onClick={() => {
-                      setPage((p) => Math.max(1, p - 1));
+                      updateShopSearch({ page: Math.max(1, currentPage - 1) });
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
                     className="rounded-md border border-stone-300 bg-white px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"
@@ -383,7 +457,7 @@ function ShopPage() {
                         key={entry}
                         type="button"
                         onClick={() => {
-                          setPage(entry);
+                          updateShopSearch({ page: entry });
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
                         className={cn(
@@ -401,7 +475,7 @@ function ShopPage() {
                     type="button"
                     disabled={currentPage >= totalPages}
                     onClick={() => {
-                      setPage((p) => Math.min(totalPages, p + 1));
+                      updateShopSearch({ page: Math.min(totalPages, currentPage + 1) });
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
                     className="rounded-md border border-stone-300 bg-white px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"

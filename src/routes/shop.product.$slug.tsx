@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import {
@@ -36,6 +36,21 @@ function ProductDetailPage() {
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [backSearch, setBackSearch] = useState<Record<string, unknown>>({});
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("uks_last_shop_search");
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, unknown>;
+        if (parsed && typeof parsed === "object") {
+          setBackSearch(parsed);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   if (!product) {
     return (
@@ -96,6 +111,7 @@ function ProductDetailPage() {
       <div className={container}>
         <Link
           to="/shop"
+          search={backSearch}
           className="text-xs font-medium tracking-[0.14em] text-gold-dark uppercase hover:underline"
         >
           ← Back to Appliances
