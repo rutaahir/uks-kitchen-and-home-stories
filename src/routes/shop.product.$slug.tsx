@@ -119,7 +119,15 @@ function ProductDetailPage() {
                         : "border-border"
                     }`}
                   >
-                    <img src={img} alt={product.name} className="size-full object-cover" />
+                    <img
+                      src={img}
+                      alt={product.name}
+                      onError={(e) => {
+                        const btn = e.currentTarget.closest("button");
+                        if (btn) btn.style.display = "none";
+                      }}
+                      className="size-full object-cover"
+                    />
                   </button>
                 ))}
               </div>
