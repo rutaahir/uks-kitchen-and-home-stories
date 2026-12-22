@@ -4,6 +4,7 @@ import { Star } from "lucide-react";
 import { useRef } from "react";
 
 import { Hero } from "@/components/site/Hero";
+import { HomeOffersShowcase } from "@/components/site/HomeOffersShowcase";
 import { FadeUp, RevealHeading, RevealImage } from "@/components/site/motion";
 import { container } from "@/components/site/Sections";
 import { getPublicCatalog } from "@/lib/admin.functions";
@@ -62,7 +63,6 @@ function ScrollBand() {
 
 function Index() {
   const { products, offers, achievements } = Route.useLoaderData();
-  const homeOffers = offers.slice(0, 2);
   const homeProducts = products.slice(0, 3);
   const homeAchievements = achievements.slice(0, 3);
 
@@ -191,46 +191,8 @@ function Index() {
         </div>
       </section>
 
-      {/* Offers */}
-      <section className="bg-cream pb-24 lg:pb-36">
-        <div className={container}>
-          <FadeUp>
-            <p className="eyebrow text-muted-foreground">Exclusive Offers</p>
-          </FadeUp>
-          <RevealHeading
-            parts={[{ text: "Current" }, { text: "offers & promotions.", accent: true }]}
-            className="mt-5 text-4xl md:text-5xl"
-          />
-          <ul className="mt-12 grid gap-8 md:grid-cols-2">
-            {homeOffers.map((offer, i) => (
-              <li key={offer.id}>
-                <FadeUp delay={i * 0.15} className="group h-full border border-border bg-card">
-                  <div className="relative">
-                    <RevealImage
-                      photo={{ src: offer.image, alt: offer.title, width: 1024, height: 576 }}
-                      delay={i * 0.15}
-                      zoomOnHover
-                      className="aspect-[16/9]"
-                    />
-                    <span className="eyebrow absolute top-5 left-5 bg-gold px-3 py-1.5 text-[0.6rem] text-on-image">
-                      {offer.badgeLabel}
-                    </span>
-                  </div>
-                  <div className="p-8">
-                    <h3 className="text-3xl">{offer.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                      {offer.description}
-                    </p>
-                    <Link to={offer.buttonLink as "/shop" | "/contact"} className="btn-uks mt-7">
-                      {offer.buttonText} <span className="arrow">→</span>
-                    </Link>
-                  </div>
-                </FadeUp>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* Offers & Featured Offer Appliances */}
+      <HomeOffersShowcase offers={offers} products={products} />
 
       {/* Appliances */}
       <section className="border-t border-border bg-background py-24 lg:py-36">
