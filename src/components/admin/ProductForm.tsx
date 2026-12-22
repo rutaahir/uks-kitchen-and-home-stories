@@ -54,6 +54,8 @@ export function ProductForm({ initial }: { initial?: Product }) {
   const [subcategory, setSubcategory] = useState(initial?.subcategory ?? "");
   const [mainImage, setMainImage] = useState(initial?.mainImage ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
+  const [price, setPrice] = useState(initial?.price ?? "");
+  const [offerPrice, setOfferPrice] = useState(initial?.offerPrice ?? "");
   const [gallery, setGallery] = useState<string[]>(initial?.gallery ?? []);
   const [variants, setVariants] = useState<ProductVariant[]>(initial?.variants ?? []);
   const [activeVariantId, setActiveVariantId] = useState<string | null>(
@@ -95,6 +97,8 @@ export function ProductForm({ initial }: { initial?: Product }) {
           subcategory,
           mainImage,
           description,
+          price,
+          offerPrice,
           gallery,
           variants: cleanVariants,
           active,
@@ -197,6 +201,36 @@ export function ProductForm({ initial }: { initial?: Product }) {
             </datalist>
             <p className="mt-1.5 text-[11px] text-stone-500">
               Used for left sidebar filtering on the Appliances page.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <div>
+            <label className={labelClass}>PRICE (OPTIONAL)</label>
+            <input
+              type="text"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              placeholder="e.g. £2,499"
+              className={inputClass}
+            />
+            <p className="mt-1.5 text-[11px] text-stone-500">
+              Leave blank to hide price on the storefront.
+            </p>
+          </div>
+
+          <div>
+            <label className={labelClass}>OFFER PRICE (OPTIONAL)</label>
+            <input
+              type="text"
+              value={offerPrice}
+              onChange={(e) => setOfferPrice(e.target.value)}
+              placeholder="e.g. £1,999"
+              className={inputClass}
+            />
+            <p className="mt-1.5 text-[11px] text-stone-500">
+              Shown alongside a strikethrough regular price when Price is set.
             </p>
           </div>
         </div>

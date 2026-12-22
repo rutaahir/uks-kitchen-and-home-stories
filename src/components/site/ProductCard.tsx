@@ -13,6 +13,62 @@ import { submitProductInquiry } from "@/lib/admin.functions";
 import type { Product } from "@/lib/admin-store.server";
 import { cn } from "@/lib/utils";
 
+function formatProductPrice(raw?: string): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed) return null;
+  return /^[£$€]/.test(trimmed) || !/^\d/.test(trimmed) ? trimmed : `£${trimmed}`;
+}
+
+/** Renders product price & optional offer price only when a regular price is set. */
+export function ProductPrice({
+  price,
+  offerPrice,
+  size = "sm",
+}: {
+  price?: string | undefined;
+  offerPrice?: string | undefined;
+  size?: "sm" | "lg";
+}) {
+  const formattedPrice = formatProductPrice(price);
+  if (!formattedPrice) return null;
+
+  const formattedOffer = formatProductPrice(offerPrice);
+
+  return (
+    <div className={cn("flex flex-wrap items-baseline gap-2", size === "lg" ? "mt-4" : "mt-2.5")}>
+      {formattedOffer ? (
+        <>
+          <span
+            className={cn(
+              "font-semibold text-stone-900",
+              size === "lg" ? "text-2xl" : "text-base",
+            )}
+          >
+            {formattedOffer}
+          </span>
+          <span
+            className={cn(
+              "text-stone-400 line-through",
+              size === "lg" ? "text-base" : "text-xs",
+            )}
+          >
+            {formattedPrice}
+          </span>
+        </>
+      ) : (
+        <span
+          className={cn(
+            "font-semibold text-stone-900",
+            size === "lg" ? "text-2xl" : "text-base",
+          )}
+        >
+          {formattedPrice}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** Shared appliance product card matching the Appliances catalog layout. */
 export function ProductCard({
   item,
@@ -55,6 +111,7 @@ export function ProductCard({
           </Link>
         </h3>
         {finishText && <p className="mt-0.5 text-xs text-stone-500">{finishText}</p>}
+        <ProductPrice price={item.price} offerPrice={item.offerPrice} />
 
         {variants.length > 0 ? (
           <div className="mt-3 rounded border border-stone-200/80 bg-[#FAF8F4] p-3">

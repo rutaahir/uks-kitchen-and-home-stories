@@ -20,6 +20,8 @@ export type Product = {
   subcategory: string;
   mainImage: string;
   description: string;
+  price?: string;
+  offerPrice?: string;
   gallery: string[];
   variants?: ProductVariant[];
   active: boolean;
@@ -207,6 +209,8 @@ function getDb(): DatabaseSync {
       subcategory TEXT NOT NULL DEFAULT '',
       mainImage TEXT NOT NULL,
       description TEXT NOT NULL DEFAULT '',
+      price TEXT NOT NULL DEFAULT '',
+      offerPrice TEXT NOT NULL DEFAULT '',
       gallery TEXT NOT NULL DEFAULT '[]',
       variants TEXT NOT NULL DEFAULT '[]',
       active INTEGER NOT NULL DEFAULT 1,
@@ -264,6 +268,15 @@ function getDb(): DatabaseSync {
 
   _db = db;
 
+  const productCols = db.prepare("PRAGMA table_info(products)").all() as Array<{ name: string }>;
+  const colNames = new Set(productCols.map((c) => c.name));
+  if (!colNames.has("price")) {
+    db.exec("ALTER TABLE products ADD COLUMN price TEXT NOT NULL DEFAULT ''");
+  }
+  if (!colNames.has("offerPrice")) {
+    db.exec("ALTER TABLE products ADD COLUMN offerPrice TEXT NOT NULL DEFAULT ''");
+  }
+
   // Migrate once from legacy data/store.json (or seed defaults) if all tables are empty.
   const row = db
     .prepare(
@@ -307,9 +320,9 @@ function writeStoreToDb(db: DatabaseSync, data: StoreData): void {
 
     const insertProduct = db.prepare(`
       INSERT INTO products (
-        id, name, slug, brand, subcategory, mainImage, description,
+        id, name, slug, brand, subcategory, mainImage, description, price, offerPrice,
         gallery, variants, active, featuredInOffers, createdAt, updatedAt, sortOrder
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     data.products.forEach((p, idx) => {
       insertProduct.run(
@@ -320,6 +333,8 @@ function writeStoreToDb(db: DatabaseSync, data: StoreData): void {
         p.subcategory ?? "",
         p.mainImage,
         p.description ?? "",
+        p.price ?? "",
+        p.offerPrice ?? "",
         JSON.stringify(p.gallery ?? []),
         JSON.stringify(p.variants ?? []),
         p.active ? 1 : 0,
@@ -410,6 +425,8 @@ type ProductRow = {
   subcategory: string;
   mainImage: string;
   description: string;
+  price: string;
+  offerPrice: string;
   gallery: string;
   variants: string;
   active: number;
@@ -474,6 +491,8 @@ export function readStore(): StoreData {
       subcategory: r.subcategory ?? "",
       mainImage: r.mainImage,
       description: r.description ?? "",
+      ...(r.price ? { price: r.price } : {}),
+      ...(r.offerPrice ? { offerPrice: r.offerPrice } : {}),
       gallery: parseJsonArray<string>(r.gallery),
       ...(variants.length > 0 ? { variants } : {}),
       active: Boolean(r.active),

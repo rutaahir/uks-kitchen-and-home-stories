@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ProductPrice } from "@/components/site/ProductCard";
 import { container } from "@/components/site/Sections";
 import { getPublicProductBySlug, submitProductInquiry } from "@/lib/admin.functions";
 
@@ -156,6 +157,7 @@ function ProductDetailPage() {
             {product.subcategory && (
               <p className="mt-2 text-sm text-muted-foreground">{product.subcategory}</p>
             )}
+            <ProductPrice price={product.price} offerPrice={product.offerPrice} size="lg" />
             {variants.length > 0 && (
               <div className="mt-5 rounded-md border border-stone-200 bg-[#FAF8F4] p-4">
                 <div className="flex items-center justify-between text-xs">
