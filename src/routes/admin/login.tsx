@@ -1,4 +1,5 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { Eye, EyeOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -21,6 +22,7 @@ function AdminLoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("admin@uks-interiors.com");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -78,15 +80,29 @@ function AdminLoginPage() {
             >
               PASSWORD *
             </label>
-            <input
-              id="admin-password"
-              type="password"
-              required
-              placeholder="Enter password (default: admin123)"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-2 w-full rounded-md border border-border bg-[#EEF3FE] px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-[#9e7d4f]"
-            />
+            <div className="relative mt-2">
+              <input
+                id="admin-password"
+                type={showPassword ? "text" : "password"}
+                required
+                placeholder="Enter password (default: admin123)"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-md border border-border bg-[#EEF3FE] py-2.5 pr-10 pl-3.5 text-sm text-foreground outline-none focus:border-[#9e7d4f]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
 
           {error && (
