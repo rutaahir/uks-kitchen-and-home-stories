@@ -16,7 +16,10 @@ import { MotionConfig } from "motion/react";
 import { BackToTop, IntroCurtain, ScrollProgress } from "@/components/site/Chrome";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
+import { SantaSleighBanner } from "@/components/site/SantaSleighBanner";
+import { WinterSnowfall } from "@/components/site/WinterSnowfall";
 import { Toaster } from "@/components/ui/sonner";
+import { getPublicSiteSettings } from "@/lib/admin.functions";
 
 function NotFoundComponent() {
   return (
@@ -76,6 +79,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: () => getPublicSiteSettings(),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -135,6 +139,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const siteSettings = Route.useLoaderData();
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
 
@@ -149,6 +154,8 @@ function RootComponent() {
           </>
         ) : (
           <>
+            {siteSettings?.snowEnabled && <WinterSnowfall />}
+            {siteSettings?.santaEnabled && <SantaSleighBanner />}
             <IntroCurtain />
             <ScrollProgress />
             <Header />

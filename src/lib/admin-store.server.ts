@@ -264,6 +264,11 @@ function getDb(): DatabaseSync {
       createdAt TEXT NOT NULL,
       sortOrder INTEGER NOT NULL DEFAULT 0
     );
+
+    CREATE TABLE IF NOT EXISTS site_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
   `);
 
   _db = db;
@@ -572,4 +577,39 @@ export function saveUploadedImage(fileName: string, base64Data: string): string 
   const outPath = path.join(UPLOADS_DIR, finalName);
   fs.writeFileSync(outPath, Buffer.from(cleaned, "base64"));
   return `/api/uploads/${finalName}`;
+}
+
+export type SiteSettings = {
+  snowEnabled: boolean;
+  santaEnabled: boolean;
+};
+
+export function getSiteSettings(): SiteSettings {
+  const db = getDb();
+  const rows = db
+    .prepare("SELECT key, value FROM site_settings WHERE key IN (?, ?)")
+    .all("snow_enabled", "santa_enabled") as Array<{ key: string; value: string }>;
+  const map = new Map(rows.map((r) => [r.key, r.value]));
+  return {
+    snowEnabled: map.has("snow_enabled") ? map.get("snow_enabled") === "1" : true,
+    santaEnabled: map.has("santa_enabled") ? map.get("santa_enabled") === "1" : true,
+  };
+}
+
+export function setSnowEnabled(enabled: boolean): SiteSettings {
+  const db = getDb();
+  db.prepare(
+    `INSERT INTO site_settings (key, value) VALUES (?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+  ).run("snow_enabled", enabled ? "1" : "0");
+  return getSiteSettings();
+}
+
+export function setSantaEnabled(enabled: boolean): SiteSettings {
+  const db = getDb();
+  db.prepare(
+    `INSERT INTO site_settings (key, value) VALUES (?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+  ).run("santa_enabled", enabled ? "1" : "0");
+  return getSiteSettings();
 }

@@ -423,3 +423,26 @@ export const submitProductInquiry = createServerFn({ method: "POST" })
     writeStore(store);
     return { ok: true as const };
   });
+
+// --- Site Settings (Winter Snow Animation) ---
+
+export const getPublicSiteSettings = createServerFn({ method: "GET" }).handler(async () => {
+  const { getSiteSettings } = await import("./admin-store.server");
+  return getSiteSettings();
+});
+
+export const setAdminSnowEnabled = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ enabled: z.boolean() }))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { setSnowEnabled } = await import("./admin-store.server");
+    return setSnowEnabled(data.enabled);
+  });
+
+export const setAdminSantaEnabled = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ enabled: z.boolean() }))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { setSantaEnabled } = await import("./admin-store.server");
+    return setSantaEnabled(data.enabled);
+  });
