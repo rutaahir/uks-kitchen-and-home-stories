@@ -173,7 +173,8 @@ export function SantaSleighBanner() {
     });
     window.addEventListener("resize", setupCanvases);
 
-    const groupWidth = 780;
+    const isMobile = window.innerWidth < 640;
+    const groupWidth = isMobile ? 450 : 780;
     let x = -groupWidth;
     let tick = 0;
     let speedFactor = 1;
@@ -185,12 +186,13 @@ export function SantaSleighBanner() {
         const targetSpeed = pausedRef.current ? 0 : 1;
         speedFactor += (targetSpeed - speedFactor) * 0.08;
 
-        const baseSpeed = Math.max(1.2, window.innerWidth / 880);
+        const baseSpeed = Math.max(0.95, window.innerWidth / 880);
         x += baseSpeed * speedFactor;
         tick += 0.042 * (0.2 + 0.8 * speedFactor);
 
+        const currentWidth = window.innerWidth < 640 ? 450 : 780;
         if (x > window.innerWidth + 100) {
-          x = -groupWidth;
+          x = -currentWidth;
           particles.length = 0;
         }
 
@@ -383,7 +385,7 @@ export function SantaSleighBanner() {
   return (
     <div
       aria-label="Festive Santa offers banner"
-      className="pointer-events-none fixed inset-x-0 top-16 z-40 overflow-hidden py-3 sm:top-20"
+      className="pointer-events-none fixed inset-x-0 top-14 z-40 overflow-hidden py-2 sm:top-20 sm:py-3"
     >
       <style>{`
         @keyframes uks-sleigh-gallop-3d {
@@ -416,7 +418,8 @@ export function SantaSleighBanner() {
         className="pointer-events-auto relative inline-flex items-center will-change-transform"
         style={{ transform: "translate3d(-780px, 0px, 0)" }}
       >
-        {/* Unified Canvas Aerial Tow Banner (zero drop-shadow halo, cloth + text wave together) */}
+        <div className="inline-flex origin-left scale-[0.58] items-center sm:scale-100">
+          {/* Unified Canvas Aerial Tow Banner (zero drop-shadow halo, cloth + text wave together) */}
         <div className="relative flex items-center">
           <button
             type="button"
@@ -464,6 +467,7 @@ export function SantaSleighBanner() {
             aria-hidden="true"
             className="uks-rudolph-aura pointer-events-none absolute top-[35%] right-[1.5%] size-4 rounded-full bg-red-500/75 blur-[5px]"
           />
+        </div>
         </div>
       </div>
     </div>

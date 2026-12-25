@@ -40,7 +40,7 @@ export function Hero() {
     <section
       ref={ref}
       aria-label="Introduction"
-      className="relative isolate flex h-svh min-h-[640px] items-end overflow-hidden bg-charcoal text-on-image"
+      className="relative isolate flex min-h-svh items-end overflow-hidden bg-charcoal text-on-image"
     >
       <motion.div className="hero-open absolute inset-0 -z-10" style={{ y: imageY }}>
         {heroSlides.map((slide, i) => (
@@ -61,14 +61,14 @@ export function Hero() {
       </motion.div>
 
       <motion.div
-        className="mx-auto w-full max-w-[1400px] px-6 pb-28 lg:px-10 lg:pb-32"
+        className="mx-auto w-full max-w-[1400px] px-6 pt-28 pb-24 sm:pt-32 sm:pb-28 lg:px-10 lg:pb-32"
         style={{ y: textY, opacity: textOpacity }}
       >
         <div className="max-w-3xl lg:ml-[18%]">
           <p className="eyebrow hero-fade text-on-image/80">
             Bespoke Kitchens — Est. UKS Interiors
           </p>
-          <h1 className="mt-6 text-[2.9rem] leading-[1.04] sm:text-6xl lg:text-[5.25rem]">
+          <h1 className="mt-4 text-[2.4rem] leading-[1.06] sm:mt-6 sm:text-6xl lg:text-[5.25rem]">
             {HEADLINE.map(({ word, accent }, i) => (
               <span key={word} className="hero-word" style={{ "--i": i } as CSSProperties}>
                 <span className={accent ? "text-gold-light italic" : undefined}>
@@ -78,11 +78,11 @@ export function Hero() {
               </span>
             ))}
           </h1>
-          <p className="hero-fade mt-7 max-w-xl text-base leading-7 text-on-image/85 [--d:0.65s]">
+          <p className="hero-fade mt-5 max-w-xl text-sm leading-6 text-on-image/85 [--d:0.65s] sm:mt-7 sm:text-base sm:leading-7">
             Bespoke kitchen design combining elegance, functionality and uncompromising
             craftsmanship — created in close collaboration with discerning homeowners.
           </p>
-          <div className="hero-fade mt-10 flex flex-wrap gap-4 [--d:0.85s]">
+          <div className="hero-fade mt-7 flex flex-wrap gap-3 [--d:0.85s] sm:mt-10 sm:gap-4">
             <Link to="/projects" className="btn-uks btn-uks-light">
               View Projects <span className="arrow">→</span>
             </Link>

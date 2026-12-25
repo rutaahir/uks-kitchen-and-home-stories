@@ -159,7 +159,8 @@ export function WinterSnowfall() {
 
     resize();
 
-    const targetCount = Math.max(50, Math.min(135, Math.round((width * height) / 14500)));
+    const targetCount =
+      width < 640 ? 26 : Math.max(55, Math.min(135, Math.round((width * height) / 14500)));
     const flakes: Snowflake[] = Array.from({ length: targetCount }, () =>
       createFlake(width, height, false),
     );
